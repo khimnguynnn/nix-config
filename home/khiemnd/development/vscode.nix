@@ -18,26 +18,13 @@
         charliermarsh.ruff
         mkhl.direnv
       ];
-      userSettings = {
-        "telemetry.telemetryLevel" = "off";
-        "editor.fontFamily" = "'JetBrainsMono Nerd Font', 'Droid Sans Mono', monospace";
-        "editor.fontLigatures" = true;
-        "editor.fontSize" = 13;
-        "editor.formatOnSave" = true;
-        "editor.minimap.enabled" = false;
-        "editor.renderWhitespace" = "boundary";
-        "workbench.colorTheme" = "Default Dark Modern";
-        "workbench.startupEditor" = "none";
-        "terminal.integrated.fontFamily" = "'JetBrainsMono Nerd Font'";
-        "terminal.integrated.defaultProfile.linux" = "fish";
-        "nix.enableLanguageServer" = true;
-        "nix.serverPath" = "nil";
-        "nix.formatterPath" = "nixfmt";
-        "[nix]" = {
-          "editor.defaultFormatter" = "jnoortheen.nix-ide";
-          "editor.tabSize" = 2;
-        };
-      };
+      # NOTE: settings.json is intentionally NOT managed here.
+      # Managing userSettings would symlink ~/.config/Code/User/settings.json
+      # into the read-only Nix store, which makes VS Code (and VS Code Settings
+      # Sync via GitHub) fail to write it with EROFS. Leaving it unmanaged lets
+      # VS Code own a normal, writable settings.json that Settings Sync can
+      # merge/replace. Extensions stay declarative; mutableExtensionsDir
+      # defaults to true, so Settings Sync can still install extra extensions.
     };
   };
 }
