@@ -39,7 +39,9 @@
     next_workspace = "prefix+shift+l"
     switch_workspace = "prefix+shift+1..9"
     open_worktree = "prefix+shift+o"
-    remove_worktree = "prefix+shift+d"
+    # prefix+shift+d stays the default close_workspace; removing a worktree is
+    # destructive-ish (asks to confirm) so it gets a longer chord.
+    remove_worktree = "prefix+alt+shift+d"
     focus_agent = "prefix+alt+1..9"
     move_tab_previous = "alt+shift+left"
     move_tab_next = "alt+shift+right"
