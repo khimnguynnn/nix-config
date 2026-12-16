@@ -8,22 +8,52 @@
 
   programs.caelestia = {
     enable = true;
+    # The shell flake bundles its matching CLI. Installing nixpkgs' caelestia-cli
+    # as well would put two different CLI versions on PATH that write different
+    # theme files; every binding below uses this one instead.
+    cli.enable = true;
     # Started as a systemd user service bound to hyprland-session.target
     # (Home Manager starts that target from the Hyprland startup hook), so it
     # restarts on failure and is never launched twice.
     systemd.enable = true;
   };
 
-  # Caelestia's own CLI + cursor theme are provided by the module; the wallpaper
-  # based dynamic scheme is applied with:
-  #   caelestia scheme set -n dynamic
-  #   caelestia wallpaper -f ~/Pictures/Wallpapers/<file>
+  # Wallpaper ships with the repo (HM links it into ~/Pictures/Wallpapers).
+  # `caelestia wallpaper -f <file>` derives the Material-You colour scheme from
+  # the image and writes the GTK/Qt/btop/terminal themes - that *is* the dynamic
+  # wallpaper-based theming, so nothing else may own those theme files.
+  home.file."Pictures/Wallpapers/lavender-dusk.png".source = ../../../wallpapers/lavender-dusk.png;
+
+  # Apply the wallpaper-derived scheme once, on the first graphical session.
+  # Guarded so a user-chosen wallpaper/scheme is never overwritten afterwards.
+  systemd.user.services.caelestia-theme-init = {
+    Unit = {
+      Description = "Apply the default wallpaper-derived colour scheme (first run only)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = pkgs.writeShellScript "caelestia-theme-init" ''
+        state="''${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/path.txt"
+        [ -s "$state" ] && exit 0
+        # wait briefly for the compositor, then set wallpaper + derived colours
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          hyprctl version >/dev/null 2>&1 && break
+          sleep 1
+        done
+        exec ${config.programs.caelestia.cli.package}/bin/caelestia wallpaper -f "$HOME/Pictures/Wallpapers/lavender-dusk.png"
+      '';
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
   home.packages = with pkgs; [
-    caelestia-cli
     bibata-caelestia
     matugen
 
     # screenshot / recording / clipboard stack used by the shell + keybinds
+    fuzzel # `caelestia emoji -p` (dmenu-style emoji picker)
     grim
     slurp
     satty

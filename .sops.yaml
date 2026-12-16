@@ -1,0 +1,12 @@
+# sops-nix recipients.
+# The host age key is derived from the machine's SSH host key:
+#   ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+# Decryption keys are configured in modules/security/sops.nix.
+keys:
+  - &ms01 age1t480um355wdl0e8eplwgnglt2u23fg7pwjfa06894npcnxuwn5yqd94hcw
+
+creation_rules:
+  - path_regex: secrets/[^/]+\.(yaml|yml|json|env|ini)$
+    key_groups:
+      - age:
+          - *ms01

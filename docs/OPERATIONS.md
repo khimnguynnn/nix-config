@@ -30,15 +30,29 @@ broken commit is worse than an uncommitted local edit.
 
 ## 2. Updating
 
-Inputs are pinned in `flake.lock`; the machine only changes when you move the lock:
+`nixpkgs` is pinned to an explicit revision in `flake.nix`
+(`github:nixos/nixpkgs/58ac2f0e900f…`), and every other input is pinned in `flake.lock`.
+This is deliberate: the host's kernel, GPU and audio stack are known-good at that
+revision, so upgrades are explicit decisions rather than surprises.
+
+Because the revision is in the URL, `nix flake update nixpkgs` is a **no-op** — update
+it by moving the pin:
 
 ```sh
 cd ~/nix-config
-nix flake update                      # all inputs
-nix flake update nixpkgs              # only nixpkgs (kernel + all packages)
-nixos-rebuild build --flake .#ms01    # inspect; a kernel bump can affect GPU/audio
+# 1. pick a revision from the 26.11 channel of the same release line
+nix eval --raw github:nixos/nixpkgs/nixos-26.11#lib.trivial.version   # inspect current head
+# 2. edit flake.nix: nixpkgs.url = "github:nixos/nixpkgs/<new-rev>";
+# 3. re-lock and build (never switch blind)
+nix flake lock --update-input nixpkgs
+nixos-rebuild build --flake .#ms01
+# 4. activate + verify (a kernel bump can affect GPU/audio), then commit
 sudo nixos-rebuild switch --flake .#ms01
-git commit -am "chore(flake): update inputs"
+git commit -am "chore(flake): bump nixpkgs to <rev>"
+
+# upstream inputs that do follow branches via the lock (home-manager, caelestia,
+# SilentSDDM, sops-nix) are updated with:
+nix flake update
 ```
 
 Home Manager follows the same activation: `home-manager.users.khiemnd` is built into the
@@ -49,10 +63,10 @@ system closure, so `nixos-rebuild` activates both. There is no separate `home-ma
 ```sh
 # list generations
 sudo nixos-rebuild list-generations          # or: nixos-rebuild --list-generations
-sudo nix-env --profile /nixos/profiles/system --list-generations
+sudo nix-env --profile /nix/var/nix/profiles/system --list-generations
 
 # roll the system back one generation (no reboot needed to pick the old closure next boot)
-sudo nix-env --profile /nixos/profiles/system --switch-generation <N>
+sudo nix-env --profile /nix/var/nix/profiles/system --switch-generation <N>
 sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch
 
 # or simply boot the previous generation from the systemd-boot menu
@@ -95,11 +109,31 @@ sops.secrets."example/token" = {
 ```
 
 Decryption keys: `sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]` and an optional
-`/var/lib/sops-nix/key.txt`. `.sops.yaml` in the repo records the recipients.
+`/var/lib/sops-nix/key.txt`. `.sops.yaml` in the repo records the recipients — currently the
+host key only, which means secrets can only be created on this machine and are lost if the
+host is reinstalled. Add your own age key (`age-keygen -o ~/age.key`, then add the public
+recipient to `.sops.yaml` and `sops updatekeys`) before storing anything you cannot recreate.
 
 Runtime credentials for CLI tools (AWS, GitHub, Claude Code, OpenCode, `gh`) are **not**
 managed here: they live in the user's own config/keyring (e.g. `~/.aws`, `gh auth login`,
 `~/.claude`). Never commit them.
+
+## 5b. Privilege boundaries
+
+- `wheel` **keeps** password sudo. Passwordless sudo is deliberately *not*
+  configured anywhere in this repo.
+- `khiemnd` is in the `docker` group, which is practically root-equivalent on the
+  host (container escape / host mounts). Accepted for a single-user dev box; drop
+  the group if that is not acceptable and use rootless docker instead.
+- `nix.settings.trusted-users = [ "root" ]` only. A trusted user may pass
+  `--option post-build-hook …`, which the daemon executes as root — i.e. passwordless
+  root — so `@wheel` is deliberately **not** trusted.
+- Docker publishes container ports through its own iptables chain, which bypasses
+  `nixos-fw`: a `docker run -p 5432:5432 …` is reachable from the LAN even though the
+  firewall only allows 22. Publish to loopback explicitly when that matters
+  (`-p 127.0.0.1:5432:5432`).
+- sshd is key-only (`PasswordAuthentication = false`), root login disabled,
+  and only port 22 is exposed.
 
 ## 6. Verification checklist after any switch
 
@@ -130,5 +164,11 @@ lock, clipboard, screenshots, audio OSD, and Fcitx5/Bamboo Vietnamese input work
 | Input method            | fcitx5 + Bamboo                          |
 | Bluetooth UI            | blueman                                  |
 | Audio                   | PipeWire + WirePlumber                   |
-| Screen recording        | `caelestia record` (gpu-screen-recorder) |
+| Screen recording        | `caelestia record` (gpu-screen-recorder, `programs.gpu-screen-recorder`) |
 | Screenshots             | grim + slurp + satty (`caelestia screenshot`) |
+| Polkit agent            | `security.soteria`                       |
+| SSH agent               | `gcr-ssh-agent` (from gnome-keyring)     |
+| GPG agent               | `gpg-agent` (signing only, no SSH)       |
+| GTK/Qt colour theme     | Caelestia (`apply_colours`) — nothing else writes gtk.css / qtengine config |
+| Qt platform theme       | `qtengine`                               |
+| Cursor / icon theme     | `home.pointerCursor` + `gtk.iconTheme`    |

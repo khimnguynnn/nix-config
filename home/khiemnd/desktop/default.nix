@@ -4,6 +4,7 @@
   imports = [
     ./caelestia.nix
     ./hyprland.nix
+    ./input.nix
   ];
 
   # Single clipboard-history owner: cliphist stores, Caelestia renders the UI.

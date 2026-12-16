@@ -7,10 +7,10 @@
       "flakes"
     ];
     auto-optimise-store = true;
-    trusted-users = [
-      "root"
-      "@wheel"
-    ];
+    # Root only. A trusted user may pass `--option post-build-hook ...`,
+    # which the daemon executes as root - i.e. passwordless root, contradicting
+    # the sudo policy of this repo. Flakes do not require it.
+    trusted-users = [ "root" ];
   };
 
   # Keep the store from growing without bound, but never delete the generation

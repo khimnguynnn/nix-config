@@ -1,194 +1,297 @@
 { config, pkgs, lib, ... }:
 
 let
-  mod = "SUPER";
-  launcher = "caelestia shell drawers toggle launcher";
+  # Palette — matches wallpapers/lavender-dusk.png and the Caelestia scheme so the
+  # compositor, the shell and the wallpaper all agree on the accent colour.
+  accent = "rgba(c4a7f7ff)";
+  accentDim = "rgba(3b3a44aa)";
+
+  # Programs referenced by the keybindings.
+  terminal = "ghostty";
+  fileManager = "dolphin";
+
+  # Caelestia IPC: `caelestia shell <target> <function> [args]`.
+  # The CLI that ships with the shell flake (programs.caelestia.cli.package) -
+  # not nixpkgs' caelestia-cli, which is a different version.
+  caelestia = "${config.programs.caelestia.cli.package}/bin/caelestia shell";
+
+  # Home Manager 26.11 renders `settings` as hl.<key>(...) calls, which only
+  # matches Hyprland's Lua API for the dispatcher/namespace functions. Structural
+  # configuration (hl.config / hl.curve / hl.animation / hl.monitor /
+  # hl.window_rule) and all binds are therefore written as Lua in an
+  # extraLuaFiles module, which Home Manager requires before its own
+  # `hl.on("hyprland.start")` hook — so a config error cannot leave the session
+  # without a started graphical-session.target.
+  configLua = ''
+    --  ---------------------------------------------------------------
+    --  Monitors: one preferred-mode output, scale auto. Caelestia reads the
+    --  same monitor list for its per-monitor bar layout.
+    --  ---------------------------------------------------------------
+    hl.monitor({
+      output   = "",
+      mode     = "preferred",
+      position = "auto",
+      scale    = "auto",
+    })
+
+    --  ---------------------------------------------------------------
+    --  Look and feel: gaps 5/10, rounding 14, lavender accent, subtle blur.
+    --  ---------------------------------------------------------------
+    hl.config({
+      general = {
+        gaps_in  = 5,
+        gaps_out = 10,
+
+        border_size = 2,
+
+        col = {
+          active_border   = "${accent}",
+          inactive_border = "${accentDim}",
+        },
+
+        resize_on_border = true,
+        allow_tearing    = false,
+        layout           = "dwindle",
+      },
+
+      decoration = {
+        rounding       = 14,
+        rounding_power = 2,
+
+        active_opacity   = 1.0,
+        -- Very slight de-emphasis of unfocused windows; terminals and editors
+        -- stay readable.
+        inactive_opacity = 0.97,
+
+        shadow = {
+          enabled      = true,
+          range        = 18,
+          render_power = 3,
+          color        = 0x66121016,
+        },
+
+        blur = {
+          enabled        = true,
+          size           = 6,
+          passes         = 3,
+          ignore_opacity = true,
+          xray           = true,
+          noise          = 0.02,
+          contrast       = 0.9,
+          brightness     = 0.85,
+          vibrancy       = 0.17,
+        },
+      },
+
+      animations = {
+        enabled = true,
+      },
+
+      dwindle = {
+        preserve_split = true,
+        smart_split    = false,
+      },
+
+      master = {
+        new_status = "master",
+      },
+
+      misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+        disable_splash_rendering = true,
+        vrr                     = 1, -- VRR on for fullscreen/game windows only
+        focus_on_activate        = true,
+        mouse_move_enables_dpms  = false,
+        key_press_enables_dpms   = true,
+      },
+
+      input = {
+        kb_layout    = "us",
+        follow_mouse = 1,
+        sensitivity  = 0,
+        numlock_by_default = false,
+
+        touchpad = {
+          natural_scroll = true,
+          tap_to_click = true,
+        },
+      },
+
+      ecosystem = {
+        no_update_news = true,
+      },
+    })
+
+    --  ---------------------------------------------------------------
+    --  Motion: five curves and a full animation set (smooth, 200-400ms).
+    --  ---------------------------------------------------------------
+    hl.curve("quick",          { type = "bezier", points = { {0.15, 0},    {0.1, 1}   } })
+    hl.curve("easeOutQuint",   { type = "bezier", points = { {0.23, 1},    {0.32, 1}  } })
+    hl.curve("easeInOutCubic", { type = "bezier", points = { {0.65, 0.05}, {0.36, 1}  } })
+    hl.curve("almostLinear",   { type = "bezier", points = { {0.5, 0.5},   {0.75, 1}  } })
+    hl.curve("linear",         { type = "bezier", points = { {0, 0},       {1, 1}     } })
+
+    hl.animation({ leaf = "global",        enabled = true, speed = 10,   bezier = "default" })
+    hl.animation({ leaf = "border",        enabled = true, speed = 5.39, bezier = "easeOutQuint" })
+    hl.animation({ leaf = "windows",       enabled = true, speed = 4.79, bezier = "easeOutQuint" })
+    hl.animation({ leaf = "windowsIn",     enabled = true, speed = 4.1,  bezier = "easeOutQuint", style = "popin 87%" })
+    hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.49, bezier = "linear",       style = "popin 87%" })
+    hl.animation({ leaf = "fadeIn",        enabled = true, speed = 1.73, bezier = "almostLinear" })
+    hl.animation({ leaf = "fadeOut",       enabled = true, speed = 1.46, bezier = "almostLinear" })
+    hl.animation({ leaf = "fade",          enabled = true, speed = 3.03, bezier = "quick" })
+    hl.animation({ leaf = "layers",        enabled = true, speed = 3.81, bezier = "easeOutQuint" })
+    hl.animation({ leaf = "layersIn",      enabled = true, speed = 4,    bezier = "easeOutQuint", style = "fade" })
+    hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5,  bezier = "linear",       style = "fade" })
+    hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 1.79, bezier = "almostLinear" })
+    hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
+    hl.animation({ leaf = "workspaces",    enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+    hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
+    hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+    hl.animation({ leaf = "zoomFactor",    enabled = true, speed = 7,    bezier = "quick" })
+
+    --  ---------------------------------------------------------------
+    --  Auto-start: nothing. Caelestia runs from its user service and owns
+    --  bar / notifications / clipboard UI / wallpaper; cliphist and the fcitx5
+    --  daemon are user services too. No second bar, no second notifier.
+    --  ---------------------------------------------------------------
+
+    --  ---------------------------------------------------------------
+    --  Keybindings. "MOD + KEY" order matters: all modifiers first.
+    --  ---------------------------------------------------------------
+    local mod = "SUPER"
+
+    -- applications
+    hl.bind(mod .. " + RETURN",        hl.dsp.exec_cmd("${terminal}"))
+    hl.bind(mod .. " + D",             hl.dsp.exec_cmd("${caelestia} drawers toggle launcher"))
+    hl.bind(mod .. " + E",             hl.dsp.exec_cmd("${fileManager}"))
+    hl.bind(mod .. " + Q",             hl.dsp.window.close())
+    hl.bind(mod .. " + V",             hl.dsp.window.float({ action = "toggle" }))
+    hl.bind(mod .. " + P",             hl.dsp.window.pseudo({ action = "toggle" }))
+    hl.bind(mod .. " + J",             hl.dsp.layout("togglesplit"))
+    hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
+    hl.bind(mod .. " + SHIFT + F",     hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
+    hl.bind(mod .. " + L",             hl.dsp.exec_cmd("${caelestia} lock lock"))
+    hl.bind(mod .. " + TAB",           hl.dsp.workspace.toggle_special("magic"))
+    hl.bind(mod .. " + SHIFT + TAB",   hl.dsp.window.move({ workspace = "special:magic" }))
+    hl.bind(mod .. " + escape",        hl.dsp.exec_cmd("${caelestia} drawers toggle session"))
+    hl.bind(mod .. " + G",             hl.dsp.group.toggle())
+
+    -- focus
+    hl.bind(mod .. " + left",  hl.dsp.focus({ direction = "left" }))
+    hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }))
+    hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
+    hl.bind(mod .. " + down",  hl.dsp.focus({ direction = "down" }))
+
+    -- move windows
+    hl.bind(mod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
+    hl.bind(mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+    hl.bind(mod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
+    hl.bind(mod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
+
+    -- workspaces 1-6
+    for i = 1, 6 do
+      hl.bind(mod .. " + " .. i,         hl.dsp.focus({ workspace = i }))
+      hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i, follow = true }))
+    end
+
+    -- cycle workspaces with the scroll wheel
+    hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
+    hl.bind(mod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+
+    -- move / resize with the mouse
+    hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+    hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+    -- Caelestia: screenshots, recording, clipboard history, emoji
+    hl.bind("PRINT",               hl.dsp.exec_cmd("${caelestia} screenshot"))
+    hl.bind("SUPER + PRINT",       hl.dsp.exec_cmd("${caelestia} screenshot -r"))
+    hl.bind("SUPER + SHIFT + R",   hl.dsp.exec_cmd("${caelestia} record"))
+    hl.bind("SUPER + SHIFT + S",   hl.dsp.exec_cmd("${caelestia} record -r"))
+    hl.bind("SUPER + SHIFT + V",   hl.dsp.exec_cmd("${caelestia} clipboard"))
+    hl.bind("SUPER + period",      hl.dsp.exec_cmd("${caelestia} emoji -p"))
+
+    -- hardware keys
+    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+    hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
+    hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+    hl.bind("XF86AudioNext",        hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+    hl.bind("XF86AudioPause",       hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+    hl.bind("XF86AudioPlay",        hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+    hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+
+    --  ---------------------------------------------------------------
+    --  Window rules: float the few dialogs that expect it. Effects are last
+    --  match wins, so keep the generic float rule first.
+    --  ---------------------------------------------------------------
+    hl.window_rule({
+      name  = "float-pavucontrol",
+      match = { class = "^(org\\.pulseaudio\\.pavucontrol)$" },
+      float = true,
+      size  = { 900, 640 },
+      center = true,
+    })
+
+    hl.window_rule({
+      name  = "float-blueman",
+      match = { class = "^(blueman-manager)$" },
+      float = true,
+      size  = { 900, 700 },
+      center = true,
+    })
+
+    hl.window_rule({
+      name  = "float-pip",
+      match = { title = "^(Picture-in-Picture)$" },
+      float = true,
+    })
+
+    -- XWayland drag fix (upstream-recommended)
+    hl.window_rule({
+      name  = "fix-xwayland-drags",
+      match = {
+        class      = "^$",
+        title      = "^$",
+        xwayland   = true,
+        float      = true,
+        fullscreen = false,
+        pin        = false,
+      },
+      no_focus = true,
+    })
+
+    -- Ignore maximize requests (most Wayland apps behave better)
+    hl.window_rule({
+      name           = "suppress-maximize-events",
+      match          = { class = ".*" },
+      suppress_event = "maximize",
+    })
+  '';
 in
 {
   wayland.windowManager.hyprland = {
     enable = true;
+
     # Hyprland is also enabled system-wide (modules/desktop/hyprland.nix) so the
     # SDDM session exists; this side owns the user's declarative configuration.
-    settings = {
-      "$mod" = mod;
-      "$terminal" = "ghostty";
-      "$fileManager" = "dolphin";
-      "$menu" = launcher;
+    # Package and portal package are left to NixOS (modules/services/portals.nix)
+    # so there is exactly one portal service and one Hyprland build.
+    package = null;
+    portalPackage = null;
 
-      monitor = [ ",preferred,auto,1" ];
+    # See configLua above: structural config and binds live in Lua.
+    settings = { };
 
-      general = {
-        gaps_in = 5;
-        gaps_out = 10;
-        border_size = 2;
-        "col.active_border" = "rgba(c4a7f7ff)";
-        "col.inactive_border" = "rgba(3b3a44aa)";
-        layout = "dwindle";
-        resize_on_border = true;
-        allow_tearing = false;
-      };
+    extraLuaFiles."ms01" = configLua;
 
-      decoration = {
-        rounding = 14;
-        active_opacity = 1.0;
-        inactive_opacity = 0.97;
-        dim_inactive = false;
-
-        blur = {
-          enabled = true;
-          size = 6;
-          passes = 3;
-          new_optimizations = true;
-          ignore_opacity = true;
-          xray = true;
-          noise = 0.02;
-          contrast = 0.9;
-          brightness = 0.85;
-          popups = true;
-        };
-
-        shadow = {
-          enabled = true;
-          range = 18;
-          render_power = 3;
-          color = "rgba(00000055)";
-        };
-      };
-
-      animations = {
-        enabled = true;
-        bezier = [
-          "easeOutQuint,0.23,1,0.32,1"
-          "easeInOutCubic,0.65,0.05,0.36,1"
-          "linear,0,0,1,1"
-          "almostLinear,0.5,0.5,0.75,1"
-          "quick,0.15,0,0.1,1"
-        ];
-        animation = [
-          "global,1,10,default"
-          "border,1,5.39,easeOutQuint"
-          "windows,1,4.79,easeOutQuint"
-          "windowsIn,1,4.1,easeOutQuint,popin 87%"
-          "windowsOut,1,1.49,linear,popin 87%"
-          "fadeIn,1,1.73,almostLinear"
-          "fadeOut,1,1.46,almostLinear"
-          "fade,1,3.03,quick"
-          "layers,1,3.81,easeOutQuint"
-          "layersIn,1,4,easeOutQuint,popin 87%"
-          "layersOut,1,1.5,linear,popin 87%"
-          "fadeLayersIn,1,1.79,almostLinear"
-          "fadeLayersOut,1,1.39,almostLinear"
-          "workspaces,1,1.94,easeOutQuint,slide"
-          "specialWorkspace,1,3,easeOutQuint,slidevert"
-        ];
-      };
-
-      input = {
-        kb_layout = "us";
-        follow_mouse = 1;
-        sensitivity = 0;
-        numlock_by_default = false;
-        touchpad = {
-          natural_scroll = true;
-          disable_while_typing = true;
-          clickfinger_behavior = true;
-        };
-      };
-
-      dwindle = {
-        pseudotile = true;
-        preserve_split = true;
-        smart_split = false;
-      };
-
-      master.new_status = "master";
-
-      misc = {
-        force_default_wallpaper = 0;
-        disable_hyprland_logo = true;
-        disable_splash_rendering = true;
-        vfr = true;
-        focus_on_activate = true;
-      };
-
-      # NOTE: configType is "lua" (Home Manager 26.11 default) - the key
-      # `exec-once` cannot be expressed there, it renders invalid Lua. Session
-      # autostart is owned by systemd user services instead:
-      #   caelestia (programs.caelestia.systemd) + cliphist (services.cliphist),
-      # both bound to hyprland-session.target.
-
-      bind = [
-        # launchers / core
-        "${mod}, RETURN, exec, $terminal"
-        "${mod}, D, exec, $menu"
-        "${mod}, E, exec, $fileManager"
-        "${mod}, Q, killactive"
-        "${mod}, V, togglefloating"
-        "${mod}, F, fullscreen, 1"
-        "${mod}, SHIFT, F, fullscreen, 0"
-        "${mod}, L, exec, caelestia shell lock lock"
-        "${mod}, TAB, exec, caelestia toggle special"
-        "${mod}, escape, exec, caelestia shell drawers toggle session"
-
-        # workspaces
-        "${mod}, 1, workspace, 1"
-        "${mod}, 2, workspace, 2"
-        "${mod}, 3, workspace, 3"
-        "${mod}, 4, workspace, 4"
-        "${mod}, 5, workspace, 5"
-        "${mod}, 6, workspace, 6"
-        "${mod}, SHIFT, 1, movetoworkspace, 1"
-        "${mod}, SHIFT, 2, movetoworkspace, 2"
-        "${mod}, SHIFT, 3, movetoworkspace, 3"
-        "${mod}, SHIFT, 4, movetoworkspace, 4"
-        "${mod}, SHIFT, 5, movetoworkspace, 5"
-        "${mod}, SHIFT, 6, movetoworkspace, 6"
-        "${mod}, mouse_down, workspace, e+1"
-        "${mod}, mouse_up, workspace, e-1"
-
-        # window focus/move
-        "${mod}, left, movefocus, l"
-        "${mod}, right, movefocus, r"
-        "${mod}, up, movefocus, u"
-        "${mod}, down, movefocus, d"
-        "${mod}, SHIFT, left, movewindow, l"
-        "${mod}, SHIFT, right, movewindow, r"
-        "${mod}, SHIFT, up, movewindow, u"
-        "${mod}, SHIFT, down, movewindow, d"
-
-        # screenshots (grim + slurp + satty) and recording
-        ", PRINT, exec, caelestia screenshot"
-        "${mod}, PRINT, exec, caelestia screenshot -r"
-        "${mod}, SHIFT, PRINT, exec, grim -g \"$(slurp)\" - | satty --filename -"
-        "${mod}, ALT, R, exec, caelestia record -s"
-        "${mod}, SHIFT, V, exec, caelestia clipboard"
-        "${mod}, period, exec, caelestia emoji -p"
-
-        # media / hardware keys
-        ", XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
-        ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-        ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-        ", XF86AudioPlay, exec, playerctl play-pause"
-        ", XF86AudioNext, exec, playerctl next"
-        ", XF86AudioPrev, exec, playerctl previous"
-        ", XF86MonBrightnessUp, exec, brightnessctl set 5%+"
-        ", XF86MonBrightnessDown, exec, brightnessctl set 5%-"
-      ];
-
-      bindm = [
-      ];
-
-      windowrule = [
-        "float on, match:class ^(org\\.pulseaudio\\.pavucontrol)$"
-        "size 900 600, match:class ^(org\\.pulseaudio\\.pavucontrol)$"
-        "float on, match:class ^(blueman-manager)$"
-        "float on, match:title ^(Picture-in-Picture)$"
-      ];
-    };
+    systemd.enable = true;
+    systemd.variables = [ "--all" ];
   };
 
-  # Caelestia wallpapers live here; the shell sets them via hyprland's
-  # background layer itself (no hyprpaper, no swaybg).
+  # Caelestia paints the wallpaper itself (no hyprpaper / swaybg).
   home.packages = with pkgs; [
     brightnessctl
     playerctl

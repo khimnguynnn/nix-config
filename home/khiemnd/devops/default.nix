@@ -7,7 +7,8 @@
     # clouds
     awscli2
     azure-cli
-    google-cloud-sdk
+    # withExtraComponents: kubectl needs gke-gcloud-auth-plugin for GKE clusters.
+    (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])
 
     # kubernetes
     kubectl

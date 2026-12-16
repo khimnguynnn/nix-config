@@ -4,6 +4,9 @@
   programs.git = {
     enable = true;
     lfs.enable = true;
+    # gitFull ships git-credential-libsecret, which `credential.helper =
+    # "libsecret"` invokes; plain `pkgs.git` does not.
+    package = pkgs.gitFull;
 
     settings = {
       user.name = "Khiem Nguyen Dinh";

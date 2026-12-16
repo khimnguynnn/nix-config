@@ -17,8 +17,16 @@
       lavender = ../../wallpapers/lavender-dusk.png;
     };
     settings = {
+      # Same wallpaper on the greeter and on the lock screen so the transition
+      # from SDDM into the session has no colour jump.
+      "General".background-fill-mode = "fill";
       "LoginScreen" = {
         background = "lavender-dusk.png";
+        background-color = "#121016";
+      };
+      "LockScreen" = {
+        background = "lavender-dusk.png";
+        background-color = "#121016";
       };
     };
   };

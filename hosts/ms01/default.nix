@@ -40,6 +40,11 @@
       "render"
     ];
     shell = pkgs.fish;
+
+    # Public key only. Private keys never enter the repo.
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISF02bs+j7qDYh5A/H4v6sByR0sqsw/5mF59qYhtjU4 khiem.nd@namitech.io"
+    ];
   };
 
   # Installed as 26.11. NEVER bump without a migration plan.

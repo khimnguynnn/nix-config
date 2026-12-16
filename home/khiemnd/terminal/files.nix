@@ -5,7 +5,9 @@
     enable = true;
     enableFishIntegration = true;
     settings = {
-      manager = {
+      # yazi renamed the `manager` section to `mgr`; settings under the old
+      # name are silently dropped.
+      mgr = {
         ratio = [ 1 3 4 ];
         show_hidden = false;
         sort_by = "natural";
@@ -16,7 +18,7 @@
       };
     };
     keymap = {
-      manager.prepend_keymap = [
+      mgr.prepend_keymap = [
         {
           on = [ "g" "h" ];
           run = "cd ~";

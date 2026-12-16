@@ -11,12 +11,13 @@
   # Portals for Hyprland come from modules/services/portals.nix.
   services.displayManager.defaultSession = "hyprland";
 
+  # Only application-behaviour hints are exported here. Hyprland sets
+  # XDG_SESSION_TYPE / XDG_CURRENT_DESKTOP / XDG_SESSION_DESKTOP for the
+  # graphical session; exporting them through pam_env would mislabel SSH and TTY
+  # logins as a Wayland session.
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1"; # Qt/Electron Wayland hints
     ELECTRON_OZONE_PLATFORM_HINT = "auto";
-    XDG_SESSION_TYPE = "wayland";
-    XDG_CURRENT_DESKTOP = "Hyprland";
-    XDG_SESSION_DESKTOP = "Hyprland";
   };
 
   # Wayland clients need a runtime dir; games/apps that use SDL can pick wayland.
