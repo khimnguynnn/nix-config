@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   # Intel Iris Xe (Alder Lake-P, i5-12600H). The kernel picks i915/xe itself;

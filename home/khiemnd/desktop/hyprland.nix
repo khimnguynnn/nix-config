@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   # Palette — matches wallpapers/lavender-dusk.png and the Caelestia scheme so the

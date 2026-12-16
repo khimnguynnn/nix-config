@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   # fcitx5 is the single input-method owner; Bamboo provides Vietnamese Telex/VNI.

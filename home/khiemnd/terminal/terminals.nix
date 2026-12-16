@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   # Ghostty: primary terminal. Colours are declared inline (no theme-name
@@ -10,7 +15,10 @@
     settings = {
       font-family = "JetBrainsMono Nerd Font";
       font-size = 12;
-      font-feature = [ "calt" "liga" ];
+      font-feature = [
+        "calt"
+        "liga"
+      ];
       background = "#16151a";
       foreground = "#e6e1ea";
       cursor-color = "#c4a7f7";

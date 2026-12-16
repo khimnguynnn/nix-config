@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   programs.yazi = {
@@ -8,7 +13,11 @@
       # yazi renamed the `manager` section to `mgr`; settings under the old
       # name are silently dropped.
       mgr = {
-        ratio = [ 1 3 4 ];
+        ratio = [
+          1
+          3
+          4
+        ];
         show_hidden = false;
         sort_by = "natural";
         sort_dir_first = true;
@@ -20,12 +29,18 @@
     keymap = {
       mgr.prepend_keymap = [
         {
-          on = [ "g" "h" ];
+          on = [
+            "g"
+            "h"
+          ];
           run = "cd ~";
           desc = "Go home";
         }
         {
-          on = [ "g" "c" ];
+          on = [
+            "g"
+            "c"
+          ];
           run = "cd ~/nix-config";
           desc = "Go to nix-config";
         }

@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   # Wi-Fi credentials stay in NetworkManager's own store (/etc/NetworkManager),
