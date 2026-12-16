@@ -32,7 +32,8 @@ Nguồn duy nhất: `home/khiemnd/desktop/hyprland.nix` (khối `ms01.lua`). Ki�
 
 | Phím | Tác dụng |
 |---|---|
-| `SUPER + Return` | Ghostty (terminal chính) |
+| `SUPER + Return` | Ghostty (terminal chính, mở thẳng vào herdr) |
+| `SUPER + Shift + Return` | Kitty (terminal thường, fish trần—không qua herdr) |
 | `SUPER + D` | Launcher của Caelestia |
 | `SUPER + E` | Dolphin (file manager) |
 | `SUPER + Q` | Đóng cửa sổ đang focus |
@@ -146,15 +147,18 @@ nên không hỏi mật khẩu.
 
 ### Ghostty (chính) — `SUPER + Return`
 
+Ghostty chạy `ghostty-herdr`: attach vào server herdr; bấm `Ctrl + b q` để detach
+thì rơi xuống fish bình thường (không đóng cửa sổ). Tab/split do herdr quản lý—Ghostty
+không còn `Ctrl+Shift+T` / `Ctrl+Shift+Enter`.
+
 | Phím | Tác dụng |
 |---|---|
-| `Ctrl + Shift + T` | Tab mới |
-| `Ctrl + Shift + W` | Đóng tab/surface |
-| `Ctrl + Shift + Enter` | Split xuống dưới |
+| `Ctrl + Shift + W` | Đóng cửa sổ Ghostty (agent trong herdr vẫn chạy) |
 | `Ctrl + Shift + C / V` | Copy / paste |
 | Chuột bôi đen | Copy ngay (copy-on-select) |
 
-Kitty là terminal dự phòng (`kitty`).
+Kitty là terminal dự phòng, mở trực tiếp bằng `SUPER + Shift + Return` hoặc `kitty`
+(fish trần, không qua herdr).
 
 ### Fish (shell mặc định)
 
@@ -185,27 +189,38 @@ Tiện ích:
 | `direnv allow` | bật `.envrc` (nix-direnv tự dùng `flake.nix`/`shell.nix` của project) |
 | `starship` | prompt; hiện git, k8s context, terraform workspace, ngôn ngữ |
 
-### Zellij (multiplexer)
+### Herdr (multiplexer + agent workspace)
 
-```sh
-zellij            # phiên mới
-zellij attach     # vào lại phiên đang chạy
-zellij ls         # danh sách phiên
-```
+Ghostty mở thẳng vào đây. Prefix là `Ctrl + b` (nhấn, nhả, rồi bấm phím). Config do
+Home Manager quản lý: `home/khiemnd/ai-agents/herdr.nix` → `~/.config/herdr/config.toml`.
 
-Phím mặc định của Zellij 0.46 (thanh trạng thái dưới luôn hiện mode hiện tại):
-
-| Phím | Mode |
+| Phím | Tác dụng |
 |---|---|
-| `Ctrl + p` | Pane (`n` mới, `d` split phải, `r` split dưới, `x` đóng, `f` fullscreen, `z` zoom) |
-| `Ctrl + t` | Tab (`n` mới, `x` đóng, `r` đổi tên) |
-| `Ctrl + n` | Resize |
-| `Ctrl + h` | Move |
-| `Ctrl + s` | Scroll / search (`Ctrl + s` để tìm) |
-| `Ctrl + o` | Session (`d` detach, `w` session manager) |
-| `Esc` / `Enter` | Về normal mode |
+| `Ctrl + b ?` | Help overlay (toàn bộ binding) |
+| `Ctrl + b c` | Tab mới |
+| `Ctrl + b 1..9` / `Ctrl + b n` / `Ctrl + b p` | Chuyển tab |
+| `Ctrl + b v` / `Ctrl + b -` | Split dọc / ngang |
+| `Ctrl + b h/j/k/l` | Focus pane |
+| `Ctrl + b z` / `Ctrl + b r` / `Ctrl + b x` | Zoom / resize mode / đóng pane |
+| `Ctrl + b w` | Workspace picker |
+| `Ctrl + b Shift + n` | Workspace mới |
+| `Ctrl + b Shift + h/l` | Workspace trước/sau (thêm trong config) |
+| `Ctrl + b Shift + d` | Đóng workspace |
+| `Ctrl + b Shift + g` | Tạo git worktree mới |
+| `Ctrl + b Shift + o` | Mở worktree (thêm trong config) |
+| `Ctrl + b Alt + Shift + d` | Xoá worktree (thêm trong config) |
+| `Ctrl + b Alt + 1..9` | Nhảy tới agent thứ N (thêm trong config) |
+| `Ctrl + b o` | Nhảy tới agent đang chờ bạn |
+| `Ctrl + b e` | Mở scrollback trong `$EDITOR` (helix) |
+| `Ctrl + b b` | Ẩn/hiện sidebar |
+| `Ctrl + b Ctrl + g` | lazygit popup (thêm trong config) |
+| `Ctrl + b Alt + d` / `Ctrl + b Alt + y` | lazydocker popup / yazi pane (thêm trong config) |
+| `Ctrl + b q` | Detach—agent vẫn chạy nền, gõ `herdr` để vào lại |
 
-Theme `catppuccin-mocha`, shell mặc định `fish`, copy vào system clipboard qua `wl-copy`.
+Lưu ý: đừng thêm binding `Alt + chữ` cho các chữ keyd đang map (`a c v x z s f g n o p r t w l q`).
+
+Ngoài terminal: `herdr status`, `herdr agent list`, `herdr agent wait <id> --state blocked`,
+`herdr worktree create <branch>`, `herdr config check`.
 
 ### Yazi (file manager terminal)
 

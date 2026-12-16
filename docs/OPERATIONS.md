@@ -200,3 +200,4 @@ lock, clipboard, screenshots, audio OSD, and Fcitx5/Bamboo Vietnamese input work
 | GTK/Qt colour theme     | Caelestia (`apply_colours`) — nothing else writes gtk.css / qtengine config |
 | Qt platform theme       | `qtengine`                               |
 | Cursor / icon theme     | `home.pointerCursor` + `gtk.iconTheme`    |
+| Terminal multiplexer    | herdr TUI (`herdr` via `ghostty-herdr`, `home/khiemnd/ai-agents/herdr.nix`); Kitty is the raw shell |

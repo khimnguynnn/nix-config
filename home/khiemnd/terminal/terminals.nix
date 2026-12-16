@@ -5,6 +5,21 @@
   ...
 }:
 
+let
+  # Ghostty's command: attach to the herdr server; when herdr detaches (prefix+q)
+  # drop to a plain fish shell instead of closing the window.
+  ghosttyCommand = pkgs.writeShellApplication {
+    name = "ghostty-herdr";
+    runtimeInputs = [
+      pkgs.herdr
+      pkgs.fish
+    ];
+    text = ''
+      herdr || true
+      exec fish
+    '';
+  };
+in
 {
   # Ghostty: primary terminal. Colours are declared inline (no theme-name
   # dependency, so activation cannot fail on a missing theme file) and match the
@@ -13,6 +28,9 @@
     enable = true;
     enableFishIntegration = true;
     settings = {
+      # Open into herdr (TUI); herdr owns tabs/splits, so Ghostty's own tab
+      # (ctrl+shift+t) and split (ctrl+shift+enter) bindings are not declared.
+      command = "${ghosttyCommand}/bin/ghostty-herdr";
       font-family = "JetBrainsMono Nerd Font";
       font-size = 12;
       font-feature = [
@@ -55,11 +73,7 @@
       copy-on-select = "clipboard";
       confirm-close-surface = false;
       shell-integration = "fish";
-      keybind = [
-        "ctrl+shift+t=new_tab"
-        "ctrl+shift+w=close_surface"
-        "ctrl+shift+enter=new_split:down"
-      ];
+      keybind = [ "ctrl+shift+w=close_surface" ];
     };
   };
 
