@@ -234,10 +234,12 @@ let
 
     -- applications
     hl.bind(mod .. " + RETURN",        hl.dsp.exec_cmd("${terminal}"))
+    --  Raw terminal escape hatch: Ghostty starts herdr directly, Kitty is a
+    --  plain fish session (no multiplexer) for quick one-off commands.
+    hl.bind(mod .. " + SHIFT + RETURN", hl.dsp.exec_cmd("kitty"))
     hl.bind(mod .. " + D",             hl.dsp.exec_cmd("${caelestia} drawers toggle launcher"))
-    --  macOS Spotlight muscle memory: Alt+Space opens the launcher too. keyd
-    --  leaves Alt+Space alone (space is not remapped), so Hyprland sees it.
-    hl.bind("ALT + SPACE",             hl.dsp.exec_cmd("${caelestia} drawers toggle launcher"))
+    --  Launcher also on Super+Space (Windows Start / Spotlight muscle memory).
+    hl.bind(mod .. " + SPACE",         hl.dsp.exec_cmd("${caelestia} drawers toggle launcher"))
     hl.bind(mod .. " + E",             hl.dsp.exec_cmd("${fileManager}"))
     hl.bind(mod .. " + Q",             hl.dsp.window.close())
     hl.bind(mod .. " + V",             hl.dsp.window.float({ action = "toggle" }))
