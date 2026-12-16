@@ -401,10 +401,16 @@ in
       Description = "snappy-switcher daemon (Alt+Tab overlay)";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
+      # Don't give up restarting: a Hyprland reload closes snappy's layer
+      # surface and the daemon exits cleanly, which must not be the end of it.
+      StartLimitIntervalSec = 0;
     };
     Service = {
       ExecStart = "${snappy} --daemon";
-      Restart = "on-failure";
+      # "always", not "on-failure": the daemon exits with status 0 when the
+      # compositor closes its layer surface on a config reload, so on-failure
+      # left it dead and Alt+Tab stopped working until the next login.
+      Restart = "always";
       RestartSec = 2;
     };
     Install.WantedBy = [ "graphical-session.target" ];
