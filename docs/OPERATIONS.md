@@ -135,6 +135,34 @@ managed here: they live in the user's own config/keyring (e.g. `~/.aws`, `gh aut
 - sshd is key-only (`PasswordAuthentication = false`), root login disabled,
   and only port 22 is exposed.
 
+## 5c. Display / refresh rate
+
+Monitor rules live in `home/khiemnd/desktop/hyprland.nix` (`extraLuaFiles."ms01"`):
+
+```lua
+hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@144", position = "auto", scale = 1 })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })  -- fallback
+```
+
+The panel advertises 143.98 Hz, but its EDID *preferred* mode is 60 Hz, so the rate has
+to be requested explicitly. Test a change without rebuilding, then make it permanent:
+
+```sh
+export XDG_RUNTIME_DIR=/run/user/1000
+export HYPRLAND_INSTANCE_SIGNATURE=$(ls /run/user/1000/hypr | head -1)
+
+hyprctl monitors -j | jq -r '.[] | "\(.name) \(.width)x\(.height)@\(.refreshRate)"'
+hyprctl monitors -j | jq '.[] | .availableModes'
+
+# Hyprland 0.57 is Lua-only: `hyprctl keyword monitor …` no longer exists.
+hyprctl eval 'hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@144", position = "auto", scale = 1 })'
+```
+
+Then edit `ms01.lua` as above, `nixos-rebuild build`, and `switch` to persist it.
+
+Adaptive sync: `misc.vrr = 1` enables VRR for fullscreen/game windows only (avoids
+desktop flicker). Use `2` for fullscreen video too, `3` for always.
+
 ## 6. Verification checklist after any switch
 
 ```sh

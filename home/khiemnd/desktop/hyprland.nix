@@ -32,11 +32,23 @@ let
     --  Monitors: one preferred-mode output, scale auto. Caelestia reads the
     --  same monitor list for its per-monitor bar layout.
     --  ---------------------------------------------------------------
+    --  Wildcard first: any output that has no explicit rule uses its preferred
+    --  mode. The named rule below then wins for the attached panel.
     hl.monitor({
       output   = "",
       mode     = "preferred",
       position = "auto",
       scale    = "auto",
+    })
+
+    --  Main panel (1920x1080, FreeSync 48-144Hz). Its "preferred" mode is 60Hz,
+    --  so the refresh rate must be requested explicitly: "WIDTHxHEIGHT@RATE".
+    --  Cable/port note: 1080p144 needs ~325MHz TMDS, i.e. HDMI 2.0 or DP.
+    hl.monitor({
+      output   = "HDMI-A-1",
+      mode     = "1920x1080@144",
+      position = "auto",
+      scale    = 1,
     })
 
     --  ---------------------------------------------------------------
