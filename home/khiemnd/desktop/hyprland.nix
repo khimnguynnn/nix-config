@@ -29,6 +29,45 @@ let
   # the chosen window maximizes it like any other focus change.
   snappy = "${inputs.snappy-switcher.packages.${pkgs.system}.default}/bin/snappy-switcher";
 
+  # macOS Cmd+` : cycle between windows of the SAME app (e.g. two Chrome
+  # profile windows). Collects mapped windows sharing the active window's
+  # class, sorted stably by address, and focuses the next (or previous) one,
+  # wrapping around. Does nothing if the app has only one window. The
+  # window.active hook then maximizes whatever it lands on.
+  sameAppSwitcher = pkgs.writeShellApplication {
+    name = "same-app-switcher";
+    runtimeInputs = [ pkgs.jq ];
+    text = ''
+      dir="''${1:-next}"
+      active=$(hyprctl activewindow -j)
+      class=$(printf '%s' "$active" | jq -r '.class // empty')
+      cur=$(printf '%s' "$active" | jq -r '.address // empty')
+      [ -z "$class" ] && exit 0
+
+      mapfile -t wins < <(hyprctl clients -j \
+        | jq -r --arg c "$class" '[ .[] | select(.class == $c and .workspace.id >= 0 and .mapped == true) ] | sort_by(.address) | .[].address')
+
+      n=''${#wins[@]}
+      [ "$n" -le 1 ] && exit 0
+
+      idx=0
+      for i in "''${!wins[@]}"; do
+        if [ "''${wins[$i]}" = "$cur" ]; then
+          idx=$i
+          break
+        fi
+      done
+
+      if [ "$dir" = "prev" ]; then
+        next=$(( (idx - 1 + n) % n ))
+      else
+        next=$(( (idx + 1) % n ))
+      fi
+
+      hyprctl dispatch "hl.dsp.focus({ window = 'address:''${wins[$next]}' })" >/dev/null
+    '';
+  };
+
   # Home Manager 26.11 renders `settings` as hl.<key>(...) calls, which only
   # matches Hyprland's Lua API for the dispatcher/namespace functions. Structural
   # configuration (hl.config / hl.curve / hl.animation / hl.monitor /
@@ -190,6 +229,9 @@ let
     -- applications
     hl.bind(mod .. " + RETURN",        hl.dsp.exec_cmd("${terminal}"))
     hl.bind(mod .. " + D",             hl.dsp.exec_cmd("${caelestia} drawers toggle launcher"))
+    --  macOS Spotlight muscle memory: Alt+Space opens the launcher too. keyd
+    --  leaves Alt+Space alone (space is not remapped), so Hyprland sees it.
+    hl.bind("ALT + SPACE",             hl.dsp.exec_cmd("${caelestia} drawers toggle launcher"))
     hl.bind(mod .. " + E",             hl.dsp.exec_cmd("${fileManager}"))
     hl.bind(mod .. " + Q",             hl.dsp.window.close())
     hl.bind(mod .. " + V",             hl.dsp.window.float({ action = "toggle" }))
@@ -214,6 +256,12 @@ let
     --  started from the hyprland.start hook below. `--mod alt` must match ALT.
     hl.bind("ALT + Tab",         hl.dsp.exec_cmd("${snappy} next --mod alt"))
     hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("${snappy} prev --mod alt"))
+
+    --  macOS Cmd+` : cycle windows of the same app (e.g. two Chrome profiles).
+    --  Alt+` forward, Alt+Shift+` backward. keyd leaves grave unmapped, so
+    --  Hyprland receives it.
+    hl.bind("ALT + grave",         hl.dsp.exec_cmd("${sameAppSwitcher}/bin/same-app-switcher next"))
+    hl.bind("ALT + SHIFT + grave", hl.dsp.exec_cmd("${sameAppSwitcher}/bin/same-app-switcher prev"))
 
     -- move windows
     hl.bind(mod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
