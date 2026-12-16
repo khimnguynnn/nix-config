@@ -29,4 +29,16 @@ in
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
+
+  # fcitx5 also ships /etc/xdg/autostart/org.fcitx.Fcitx5.desktop, which
+  # systemd-xdg-autostart-generator turns into
+  # app-org.fcitx.Fcitx5@autostart.service (Restart=no). Suppress it with the
+  # standard XDG override so fcitx5-daemon.service above stays the only starter.
+  xdg.configFile."autostart/org.fcitx.Fcitx5.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Fcitx 5
+    Exec=${fcitx5}/bin/fcitx5
+    Hidden=true
+  '';
 }
