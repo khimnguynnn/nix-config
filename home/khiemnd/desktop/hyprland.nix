@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  inputs,
   ...
 }:
 
@@ -19,6 +20,14 @@ let
   # The CLI that ships with the shell flake (programs.caelestia.cli.package) -
   # not nixpkgs' caelestia-cli, which is a different version.
   caelestia = "${config.programs.caelestia.cli.package}/bin/caelestia shell";
+
+  # Alt+Tab switcher: snappy-switcher (pure-C Wayland layer-shell overlay).
+  # `next --mod alt` cycles the selection on each Tab while Alt is held, and the
+  # daemon dismisses + activates the choice when Alt is released — the Windows
+  # hold-Alt behaviour. `--mod` MUST match the bind's modifier or it errors.
+  # Maximize on select is handled by the window.active hook below, so focusing
+  # the chosen window maximizes it like any other focus change.
+  snappy = "${inputs.snappy-switcher.packages.${pkgs.system}.default}/bin/snappy-switcher";
 
   # Home Manager 26.11 renders `settings` as hl.<key>(...) calls, which only
   # matches Hyprland's Lua API for the dispatcher/namespace functions. Structural
@@ -200,6 +209,12 @@ let
     hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
     hl.bind(mod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
+    --  Alt+Tab / Alt+Shift+Tab: snappy-switcher overlay. Hold Alt, tap Tab to
+    --  advance (Shift+Tab to go back); release Alt to commit. The daemon is
+    --  started from the hyprland.start hook below. `--mod alt` must match ALT.
+    hl.bind("ALT + Tab",         hl.dsp.exec_cmd("${snappy} next --mod alt"))
+    hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("${snappy} prev --mod alt"))
+
     -- move windows
     hl.bind(mod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
     hl.bind(mod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
@@ -286,6 +301,28 @@ let
       match          = { class = ".*" },
       suppress_event = "maximize",
     })
+
+    --  ---------------------------------------------------------------
+    --  Monocle feel: whatever tiled window is focused becomes MAXIMIZED (full
+    --  work area, Caelestia bar kept — internal=1, not true fullscreen). This
+    --  covers opening an app (it grabs focus) and every switch (Alt+Tab,
+    --  directional focus, click, snappy-switcher), since Hyprland only lets one
+    --  window hold the maximize slot and drops it when focus leaves. Floating
+    --  windows (dialogs, pavucontrol, PiP) are skipped. Maximizing the active
+    --  window (no target) is reliable; passing an address here is not, so we
+    --  act on the active window the event just switched to. Verified live.
+    --  ---------------------------------------------------------------
+    hl.on("window.active", function(w)
+      if w and not w.floating then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 1, client = 1 }))
+      end
+    end)
+
+    --  Start the snappy-switcher daemon once the session is up; it watches the
+    --  Alt release over its own socket to dismiss the overlay and commit.
+    hl.on("hyprland.start", function()
+      hl.exec_cmd("${snappy} --daemon")
+    end)
   '';
 in
 {
@@ -309,8 +346,9 @@ in
   };
 
   # Caelestia paints the wallpaper itself (no hyprpaper / swaybg).
-  home.packages = with pkgs; [
-    brightnessctl
-    playerctl
+  home.packages = [
+    pkgs.brightnessctl
+    pkgs.playerctl
+    inputs.snappy-switcher.packages.${pkgs.system}.default
   ];
 }

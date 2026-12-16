@@ -28,6 +28,13 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Pure-C Wayland Alt+Tab switcher (hold-Alt overlay, release to commit).
+    # Draws its own Cairo/Pango UI, no GTK/Electron runtime.
+    snappy-switcher = {
+      url = "github:OpalAayan/snappy-switcher";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
