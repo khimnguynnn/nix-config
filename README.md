@@ -18,7 +18,8 @@ modules/desktop/       hyprland session, SDDM + SilentSDDM, fonts, fcitx5, GUI a
 home/khiemnd/          Home Manager user tree (terminal, development, devops,
                        ai-agents, theming, desktop)
 secrets/               sops-encrypted files only (never plaintext)
-docs/OPERATIONS.md     rebuild / update / rollback / recovery
+docs/USAGE.md           Hướng dẫn dùng hằng ngày: phím tắt, CLI, xử lý sự cố (tiếng Việt)
+docs/OPERATIONS.md      Rebuild / update / rollback / recovery / secrets (English)
 ```
 
 ## Daily commands
