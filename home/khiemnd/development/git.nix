@@ -36,6 +36,17 @@
     };
   };
 
+  # delta: syntax-highlighted git diffs/pager with navigation.
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = {
+      navigate = true; # n / N jump between files in a diff
+      line-numbers = true;
+      hyperlinks = true; # clickable file paths (ghostty supports it)
+    };
+  };
+
   programs.lazygit.enable = true;
   programs.gh = {
     enable = true;
