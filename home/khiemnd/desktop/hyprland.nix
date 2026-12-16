@@ -366,11 +366,10 @@ let
       end
     end)
 
-    --  Start the snappy-switcher daemon once the session is up; it watches the
-    --  Alt release over its own socket to dismiss the overlay and commit.
-    hl.on("hyprland.start", function()
-      hl.exec_cmd("${snappy} --daemon")
-    end)
+    --  The snappy-switcher daemon is started by a systemd user service
+    --  (see systemd.user.services.snappy-switcher below), not from here: the
+    --  hyprland.start hook raced the compositor on a cold boot and the daemon
+    --  died, so Alt+Tab needed a manual restart each login.
   '';
 in
 {
@@ -391,6 +390,24 @@ in
 
     systemd.enable = true;
     systemd.variables = [ "--all" ];
+  };
+
+  # snappy-switcher (Alt+Tab overlay) daemon as a session service: starts with
+  # the graphical session, restarts if it dies, and inherits the Hyprland env
+  # imported by systemd.variables above. Reliable across logins, unlike the
+  # old hyprland.start exec hook which raced the compositor.
+  systemd.user.services.snappy-switcher = {
+    Unit = {
+      Description = "snappy-switcher daemon (Alt+Tab overlay)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${snappy} --daemon";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   # Caelestia paints the wallpaper itself (no hyprpaper / swaybg).
