@@ -13,6 +13,7 @@
     ../../modules/system/locale.nix
     ../../modules/system/packages.nix
     ../../modules/networking/networkmanager.nix
+    ../../modules/networking/tailscale.nix
     ../../modules/hardware/graphics.nix
     ../../modules/hardware/audio.nix
     ../../modules/hardware/bluetooth.nix
