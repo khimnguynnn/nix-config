@@ -13,6 +13,9 @@
     opencode
     codex
     bun
+    # Herdr TUI: terminal agent multiplexer (herdr.dev). The GUI desktop app
+    # (herdr-app) is not packaged in nixpkgs; this is the terminal version.
+    herdr
   ];
 
   # Claude Code and friends expect ~/.claude, ~/.config/opencode etc. Those are

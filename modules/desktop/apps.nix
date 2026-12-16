@@ -17,6 +17,7 @@
   environment.systemPackages = with pkgs; [
     google-chrome
     slack
+    spotify
     telegram-desktop
     teams-for-linux
     vscode
