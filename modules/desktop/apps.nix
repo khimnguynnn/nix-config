@@ -17,6 +17,8 @@
   environment.systemPackages = with pkgs; [
     google-chrome
     slack
+    telegram-desktop
+    teams-for-linux
     vscode
     kdePackages.dolphin
     kdePackages.ark
