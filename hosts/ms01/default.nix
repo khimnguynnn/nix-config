@@ -1,0 +1,47 @@
+{ config, lib, pkgs, ... }:
+
+{
+  imports = [
+    ./hardware-configuration.nix
+
+    ../../modules/system/nix.nix
+    ../../modules/system/locale.nix
+    ../../modules/system/packages.nix
+    ../../modules/networking/networkmanager.nix
+    ../../modules/hardware/graphics.nix
+    ../../modules/hardware/audio.nix
+    ../../modules/hardware/bluetooth.nix
+    ../../modules/security/base.nix
+    ../../modules/security/ssh.nix
+    ../../modules/security/sops.nix
+    ../../modules/services/portals.nix
+    ../../modules/services/docker.nix
+    ../../modules/desktop/hyprland.nix
+    ../../modules/desktop/sddm.nix
+    ../../modules/desktop/fonts.nix
+    ../../modules/desktop/input.nix
+    ../../modules/desktop/apps.nix
+  ];
+
+  # Bootloader: unchanged from the installer output.
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  networking.hostName = "ms01";
+
+  users.users.khiemnd = {
+    isNormalUser = true;
+    description = "Khiem Nguyen Dinh";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "docker"
+      "video"
+      "render"
+    ];
+    shell = pkgs.fish;
+  };
+
+  # Installed as 26.11. NEVER bump without a migration plan.
+  system.stateVersion = "26.11";
+}

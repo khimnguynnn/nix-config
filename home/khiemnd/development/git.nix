@@ -1,0 +1,42 @@
+{ config, pkgs, lib, ... }:
+
+{
+  programs.git = {
+    enable = true;
+    lfs.enable = true;
+
+    settings = {
+      user.name = "Khiem Nguyen Dinh";
+      user.email = "khiemnd@users.noreply.github.com";
+
+      init.defaultBranch = "main";
+      pull.rebase = true;
+      push.autoSetupRemote = true;
+      rebase.autoStash = true;
+      fetch.prune = true;
+      diff.colorMoved = "zebra";
+      credential.helper = "libsecret";
+
+      alias = {
+        st = "status -sb";
+        co = "checkout";
+        br = "branch";
+        lg = "log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --all";
+        undo = "reset --soft HEAD~1";
+        cleanup = "!git branch --merged | rg -v 'main|master' | xargs -r git branch -d";
+      };
+    };
+  };
+
+  programs.lazygit.enable = true;
+  programs.gh = {
+    enable = true;
+    settings.git_protocol = "ssh";
+  };
+
+  # Secret storage for git/gh credentials: gnome-keyring is enabled system-wide.
+  home.packages = with pkgs; [
+    libsecret
+    git-lfs
+  ];
+}

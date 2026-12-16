@@ -1,0 +1,19 @@
+# Nix build outputs
+result
+result-*
+.direnv/
+*.drv
+
+# never commit secrets in plaintext (encrypted files under secrets/ are fine)
+secrets/*.plain
+secrets/**/*.plain
+*.key
+*.pem
+id_ed25519*
+.env
+.env.*
+
+# editor/OS noise
+.DS_Store
+*.swp
+.idea/
