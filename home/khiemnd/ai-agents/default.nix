@@ -6,6 +6,8 @@
 }:
 
 {
+  imports = [ ./herdr.nix ];
+
   # AI coding agents. All three are packaged natively in nixpkgs and are
   # available both in graphical terminals and over SSH.
   home.packages = with pkgs; [
