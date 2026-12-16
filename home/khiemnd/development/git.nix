@@ -13,6 +13,10 @@
     # "libsecret"` invokes; plain `pkgs.git` does not.
     package = pkgs.gitFull;
 
+    # Global gitignore (~/.config/git/ignore), applied to every repo.
+    # .omc/ is oh-my-claudecode's per-repo state, never committed.
+    ignores = [ ".omc/" ];
+
     settings = {
       user.name = "Khiem Nguyen Dinh";
       user.email = "khiemnd@users.noreply.github.com";
