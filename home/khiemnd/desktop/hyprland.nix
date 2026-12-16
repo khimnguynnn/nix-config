@@ -226,6 +226,12 @@ let
     --  ---------------------------------------------------------------
     local mod = "SUPER"
 
+    --  Monocle mode: when true, the window.active hook below maximizes the
+    --  focused window (the Alt+Tab full-screen feel). Super+M toggles it off
+    --  for normal tiling so you can split the screen side by side, and on again
+    --  to return. Default on.
+    local monocle = true
+
     -- applications
     hl.bind(mod .. " + RETURN",        hl.dsp.exec_cmd("${terminal}"))
     hl.bind(mod .. " + D",             hl.dsp.exec_cmd("${caelestia} drawers toggle launcher"))
@@ -239,6 +245,13 @@ let
     hl.bind(mod .. " + J",             hl.dsp.layout("togglesplit"))
     hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
     hl.bind(mod .. " + SHIFT + F",     hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
+    --  Super+M: toggle monocle. Off -> stop auto-maximizing on focus and
+    --  un-maximize the current window, so tiling/split works; on -> maximize
+    --  the active window again and resume the Alt+Tab feel.
+    hl.bind(mod .. " + M", function()
+      monocle = not monocle
+      hl.dispatch(hl.dsp.window.fullscreen_state(monocle and { internal = 1, client = 1 } or { internal = 0, client = 0 }))
+    end)
     hl.bind(mod .. " + L",             hl.dsp.exec_cmd("${caelestia} lock lock"))
     hl.bind(mod .. " + TAB",           hl.dsp.workspace.toggle_special("magic"))
     hl.bind(mod .. " + SHIFT + TAB",   hl.dsp.window.move({ workspace = "special:magic" }))
@@ -361,7 +374,7 @@ let
     --  act on the active window the event just switched to. Verified live.
     --  ---------------------------------------------------------------
     hl.on("window.active", function(w)
-      if w and not w.floating then
+      if monocle and w and not w.floating then
         hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 1, client = 1 }))
       end
     end)
