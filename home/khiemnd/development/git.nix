@@ -17,6 +17,16 @@
     # .omc/ is oh-my-claudecode's per-repo state, never committed.
     ignores = [ ".omc/" ];
 
+    # Per-directory identity: any repo under ~/namitech/ uses the work email,
+    # rendered by sops (modules/security/sops.nix) so it never enters this
+    # public repo. Everything else keeps the personal identity in `settings`.
+    includes = [
+      {
+        condition = "gitdir:~/namitech/";
+        path = "/run/secrets/rendered/git-work.conf";
+      }
+    ];
+
     settings = {
       user.name = "Khiem Nguyen Dinh";
       user.email = "khiemnd@users.noreply.github.com";

@@ -19,4 +19,21 @@
   # Nothing is declared in sops.secrets yet on purpose: an empty default file
   # would make activation fail. Add secrets together with their consumers.
   sops.validateSopsFiles = false;
+
+  # Work Git identity. The work email lives encrypted in secrets/git.yaml and
+  # never enters this (public) repo. sops decrypts it at activation and renders
+  # a gitconfig snippet; git includes that file for repos under ~/namitech/
+  # (see home/khiemnd/development/git.nix). Personal identity stays the default.
+  sops.secrets.git_work_email = {
+    sopsFile = ../../secrets/git.yaml;
+    key = "work_email";
+  };
+  sops.templates."git-work.conf" = {
+    owner = "khiemnd";
+    content = ''
+      [user]
+          name = Khiem Nguyen Dinh
+          email = ${config.sops.placeholder.git_work_email}
+    '';
+  };
 }
