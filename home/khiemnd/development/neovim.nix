@@ -15,6 +15,31 @@
   home.packages = with pkgs; [
     neovim
     tree-sitter
+
+    # LSP servers for the LazyVim extras, installed via Nix instead of Mason
+    # (Mason's prebuilt binaries often do not run on NixOS). mason.nvim is
+    # disabled in ~/.config/nvim/lua/plugins/nix.lua, so LazyVim sets these up
+    # directly from PATH. gopls/basedpyright/ruff/nil/typescript-language-server
+    # already come from languages.nix.
+    yaml-language-server # yamlls — Kubernetes/Helm manifests (+ schemastore)
+    helm-ls # helm_ls — Helm chart templates
+    terraform-ls # terraformls
+    dockerfile-language-server-nodejs # dockerls (docker-langserver)
+    bash-language-server # bashls
+    taplo # TOML
+    marksman # Markdown
+    vscode-langservers-extracted # jsonls / html / css / eslint
+    regal # Rego / Open Policy Agent language server
+
+    # Formatters & linters used by LazyVim (conform.nvim / nvim-lint)
+    stylua # Lua
+    shfmt # shell
+    gofumpt # Go (stricter gofmt)
+    hadolint # Dockerfile lint
+    yamllint # YAML lint
+    prettierd # yaml/json/markdown formatting
+
+    delve # Go debugger (nvim-dap-go), since mason-nvim-dap is disabled
   ];
 
   # One-time bootstrap: clone the LazyVim starter into ~/.config/nvim only if it
