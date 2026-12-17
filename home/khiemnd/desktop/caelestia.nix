@@ -72,6 +72,18 @@
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
+  # swappy is the editor Caelestia's region picker opens. Its default
+  # save_dir ($HOME/Desktop) does not exist here, so Save failed silently and
+  # Copy gave no feedback; save next to the shell's own screenshots and close
+  # the window once the image is saved/copied.
+  xdg.configFile."swappy/config".text = lib.generators.toINI { } {
+    Default = {
+      save_dir = "${config.home.homeDirectory}/Pictures/Screenshots";
+      save_filename_format = "swappy-%Y%m%d-%H%M%S.png";
+      early_exit = true;
+    };
+  };
+
   home.packages = with pkgs; [
     bibata-caelestia
     matugen
