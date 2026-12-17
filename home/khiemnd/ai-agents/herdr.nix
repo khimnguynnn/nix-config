@@ -22,14 +22,23 @@
   # fires. Safe alt letters: b d e h i j k m u y. Shift, ctrl and digits are
   # unaffected by keyd.
   xdg.configFile."herdr/config.toml".text = ''
+    # First-run setup is skipped only when this key exists and is false;
+    # omitting it makes herdr show the onboarding/settings popup on every start.
+    onboarding = false
+
     [theme]
-    name = "catppuccin"
+    name = "one-dark"
     auto_switch = false
 
     [ui]
     # prefix+c creates a tab immediately instead of prompting for a name.
     prompt_new_tab_name = false
     sidebar_width = 28
+
+    [ui.toast]
+    # Desktop notifications through the OS notification service (org.freedesktop.Notifications),
+    # which on this host is the Caelestia shell. "herdr" would show an in-app toast instead.
+    delivery = "system"
 
     [keys]
     prefix = "ctrl+b"
