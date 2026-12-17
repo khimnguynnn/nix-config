@@ -14,6 +14,7 @@
     claude-code
     opencode
     codex
+    antigravity-cli # Google Antigravity terminal agent (`agy`)
     bun
     # Herdr TUI: terminal agent multiplexer (herdr.dev). The GUI desktop app
     # (herdr-app) is not packaged in nixpkgs; this is the terminal version.
