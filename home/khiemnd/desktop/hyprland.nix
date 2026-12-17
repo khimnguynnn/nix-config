@@ -19,7 +19,8 @@ let
   # Caelestia IPC: `caelestia shell <target> <function> [args]`.
   # The CLI that ships with the shell flake (programs.caelestia.cli.package) -
   # not nixpkgs' caelestia-cli, which is a different version.
-  caelestia = "${config.programs.caelestia.cli.package}/bin/caelestia shell";
+  caelestiaCli = "${config.programs.caelestia.cli.package}/bin/caelestia";
+  caelestia = "${caelestiaCli} shell";
 
   # Alt+Tab switcher: snappy-switcher (pure-C Wayland layer-shell overlay).
   # `next --mod alt` cycles the selection on each Tab while Alt is held, and the
@@ -298,13 +299,14 @@ let
     hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
     hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
-    -- Caelestia: screenshots, recording, clipboard history, emoji
-    hl.bind("PRINT",               hl.dsp.exec_cmd("${caelestia} screenshot"))
-    hl.bind("SUPER + PRINT",       hl.dsp.exec_cmd("${caelestia} screenshot -r"))
-    hl.bind("SUPER + SHIFT + R",   hl.dsp.exec_cmd("${caelestia} record"))
-    hl.bind("SUPER + SHIFT + S",   hl.dsp.exec_cmd("${caelestia} record -r"))
-    hl.bind("SUPER + SHIFT + V",   hl.dsp.exec_cmd("${caelestia} clipboard"))
-    hl.bind("SUPER + period",      hl.dsp.exec_cmd("${caelestia} emoji -p"))
+    -- Caelestia CLI subcommands (NOT `caelestia shell ...`: there `-r` means
+    -- --restart, so `shell screenshot -r` restarted the whole shell)
+    hl.bind("PRINT",               hl.dsp.exec_cmd("${caelestiaCli} screenshot"))
+    hl.bind("SUPER + PRINT",       hl.dsp.exec_cmd("${caelestiaCli} screenshot -r"))
+    hl.bind("SUPER + SHIFT + R",   hl.dsp.exec_cmd("${caelestiaCli} record"))
+    hl.bind("SUPER + SHIFT + S",   hl.dsp.exec_cmd("${caelestiaCli} record -r"))
+    hl.bind("SUPER + SHIFT + V",   hl.dsp.exec_cmd("${caelestiaCli} clipboard"))
+    hl.bind("SUPER + period",      hl.dsp.exec_cmd("${caelestiaCli} emoji -p"))
 
     -- hardware keys
     hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
