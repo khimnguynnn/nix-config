@@ -22,6 +22,24 @@
     # (Home Manager starts that target from the Hyprland startup hook), so it
     # restarts on failure and is never launched twice.
     systemd.enable = true;
+
+    # Declarative shell.json (HM now owns ~/.config/caelestia/shell.json).
+    settings = {
+      appearance.transparency.enabled = false;
+      # Upstream default idle chain is lock(180s) -> dpms off(300s) ->
+      # suspendThenHibernate(600s). Keep lock + screen-off, drop the sleep step.
+      general.idle.timeouts = [
+        {
+          timeout = 180;
+          idleAction = "lock";
+        }
+        {
+          timeout = 300;
+          idleAction = "dpms off";
+          returnAction = "dpms on";
+        }
+      ];
+    };
   };
 
   # Wallpaper ships with the repo (HM links it into ~/Pictures/Wallpapers).
