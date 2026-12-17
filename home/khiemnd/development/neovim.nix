@@ -42,11 +42,17 @@
     delve # Go debugger (nvim-dap-go), since mason-nvim-dap is disabled
   ];
 
+  # Individual plugin-spec files can still be managed declaratively: HM links
+  # just this file, the rest of ~/.config/nvim stays writable for lazy.nvim.
+  xdg.configFile."nvim/lua/plugins/yaml-highlight.lua".source = ./nvim/yaml-highlight.lua;
+
   # One-time bootstrap: clone the LazyVim starter into ~/.config/nvim only if it
   # does not exist yet. The guard means your own edits and lazy.nvim's plugin
   # state are never overwritten on a later rebuild. Drop its .git so you can
   # track the config yourself if you want.
-  home.activation.lazyvimBootstrap = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  # Must run before linkGeneration: the managed plugin file above would
+  # otherwise create ~/.config/nvim first and the clone would be skipped.
+  home.activation.lazyvimBootstrap = lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
     nvimConfig="${config.home.homeDirectory}/.config/nvim"
     if [ ! -e "$nvimConfig" ]; then
       run ${pkgs.git}/bin/git clone --depth 1 https://github.com/LazyVim/starter "$nvimConfig"
