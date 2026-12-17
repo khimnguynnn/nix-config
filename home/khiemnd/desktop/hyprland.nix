@@ -26,15 +26,15 @@ let
   # `next --mod alt` cycles the selection on each Tab while Alt is held, and the
   # daemon dismisses + activates the choice when Alt is released — the Windows
   # hold-Alt behaviour. `--mod` MUST match the bind's modifier or it errors.
-  # Maximize on select is handled by the window.active hook below, so focusing
-  # the chosen window maximizes it like any other focus change.
+  # The monocle layout keeps every tiled window full-size, so the chosen window
+  # just comes to the front.
   snappy = "${inputs.snappy-switcher.packages.${pkgs.system}.default}/bin/snappy-switcher";
 
   # macOS Cmd+` : cycle between windows of the SAME app (e.g. two Chrome
   # profile windows). Collects mapped windows sharing the active window's
   # class, sorted stably by address, and focuses the next (or previous) one,
   # wrapping around. Does nothing if the app has only one window. The
-  # window.active hook then maximizes whatever it lands on.
+  # monocle layout shows whatever it lands on full-size.
   sameAppSwitcher = pkgs.writeShellApplication {
     name = "same-app-switcher";
     runtimeInputs = [ pkgs.jq ];
@@ -117,7 +117,12 @@ let
 
         resize_on_border = true,
         allow_tearing    = false,
-        layout           = "dwindle",
+        --  Native monocle: every tiled window always fills the work area, so
+        --  switching never resizes anything. (The old "maximize on focus" hook
+        --  shrank unfocused windows back to their dwindle tile, e.g. Telegram
+        --  to 443x246, and Telegram dropped its message-field focus on that
+        --  relayout - Alt+Tab back then needed a click before typing.)
+        layout           = "monocle",
       },
 
       decoration = {
@@ -227,12 +232,6 @@ let
     --  ---------------------------------------------------------------
     local mod = "SUPER"
 
-    --  Monocle mode: when true, the window.active hook below maximizes the
-    --  focused window (the Alt+Tab full-screen feel). Super+M toggles it off
-    --  for normal tiling so you can split the screen side by side, and on again
-    --  to return. Default on.
-    local monocle = true
-
     -- applications
     hl.bind(mod .. " + RETURN",        hl.dsp.exec_cmd("${terminal}"))
     --  Raw terminal escape hatch: Ghostty starts herdr directly, Kitty is a
@@ -248,12 +247,13 @@ let
     hl.bind(mod .. " + J",             hl.dsp.layout("togglesplit"))
     hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
     hl.bind(mod .. " + SHIFT + F",     hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
-    --  Super+M: toggle monocle. Off -> stop auto-maximizing on focus and
-    --  un-maximize the current window, so tiling/split works; on -> maximize
-    --  the active window again and resume the Alt+Tab feel.
+    --  Super+M: toggle the current workspace between monocle (default) and
+    --  dwindle, for splitting the screen side by side and back.
     hl.bind(mod .. " + M", function()
-      monocle = not monocle
-      hl.dispatch(hl.dsp.window.fullscreen_state(monocle and { internal = 1, client = 1 } or { internal = 0, client = 0 }))
+      local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+      if not ws then return end
+      local next_layout = (ws.tiled_layout == "monocle") and "dwindle" or "monocle"
+      hl.workspace_rule({ workspace = ws.addressable_name, layout = next_layout })
     end)
     hl.bind(mod .. " + L",             hl.dsp.exec_cmd("${caelestia} lock lock"))
     hl.bind(mod .. " + TAB",           hl.dsp.workspace.toggle_special("magic"))
@@ -366,22 +366,6 @@ let
       match          = { class = ".*" },
       suppress_event = "maximize",
     })
-
-    --  ---------------------------------------------------------------
-    --  Monocle feel: whatever tiled window is focused becomes MAXIMIZED (full
-    --  work area, Caelestia bar kept — internal=1, not true fullscreen). This
-    --  covers opening an app (it grabs focus) and every switch (Alt+Tab,
-    --  directional focus, click, snappy-switcher), since Hyprland only lets one
-    --  window hold the maximize slot and drops it when focus leaves. Floating
-    --  windows (dialogs, pavucontrol, PiP) are skipped. Maximizing the active
-    --  window (no target) is reliable; passing an address here is not, so we
-    --  act on the active window the event just switched to. Verified live.
-    --  ---------------------------------------------------------------
-    hl.on("window.active", function(w)
-      if monocle and w and not w.floating then
-        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 1, client = 1 }))
-      end
-    end)
 
     --  The snappy-switcher daemon is started by a systemd user service
     --  (see systemd.user.services.snappy-switcher below), not from here: the
