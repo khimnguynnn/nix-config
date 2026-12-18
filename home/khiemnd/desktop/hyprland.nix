@@ -177,6 +177,13 @@ let
         key_press_enables_dpms   = true,
       },
 
+      cursor = {
+        -- Don't warp the pointer to a window when it is activated (e.g. clicking
+        -- a notification to jump to its app, or focus_on_activate raising a
+        -- window). Keep the mouse where it is instead of recentering it.
+        no_warps = true,
+      },
+
       input = {
         kb_layout    = "us",
         follow_mouse = 1,
