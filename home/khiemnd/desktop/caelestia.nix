@@ -14,6 +14,25 @@
 
   programs.caelestia = {
     enable = true;
+    # Patch the notification click handler: clicking a notification body should
+    # invoke its "default" action (freedesktop behaviour — e.g. Telegram's
+    # "Open" jumps to the chat). Upstream (all versions, incl. current master)
+    # only auto-invokes when a notification has exactly ONE action, so Telegram
+    # notifications — which also carry a "Mark as read" action — do nothing on
+    # body click and force expand-then-click. Invoke the default action (or the
+    # first) whenever there is at least one. --replace-fail makes a rebuild
+    # surface loudly if upstream ever changes this snippet.
+    package = inputs.caelestia.packages.${pkgs.stdenv.hostPlatform.system}.with-cli.overrideAttrs (old: {
+      postFixup = (old.postFixup or "") + ''
+        qml=$out/share/caelestia-shell/modules/notifications/Notification.qml
+        substituteInPlace "$qml" \
+          --replace-fail 'actions.length === 1' 'actions.length >= 1'
+        substituteInPlace "$qml" \
+          --replace-fail \
+            'actions[0].invoke();' \
+            '(actions.find(a => a.identifier === "default") || actions[0]).invoke();'
+      '';
+    });
     # The shell flake bundles its matching CLI. Installing nixpkgs' caelestia-cli
     # as well would put two different CLI versions on PATH that write different
     # theme files; every binding below uses this one instead.
@@ -26,6 +45,11 @@
     # Declarative shell.json (HM now owns ~/.config/caelestia/shell.json).
     settings = {
       appearance.transparency.enabled = false;
+      # Clicking a notification body invokes its default action (e.g. a Telegram
+      # notification jumps to that chat). Off by default in the shell, which is
+      # why clicks did nothing. Note: this shell version only auto-invokes when
+      # the notification carries exactly one action.
+      notifs.actionOnClick = true;
       # Upstream default idle chain is lock(180s) -> dpms off(300s) ->
       # suspendThenHibernate(600s). Keep lock + screen-off, drop the sleep step.
       general.idle.timeouts = [
