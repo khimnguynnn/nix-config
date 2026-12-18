@@ -182,6 +182,10 @@ let
         follow_mouse = 1,
         sensitivity  = 0,
         numlock_by_default = false,
+        -- Mouse scroll stays at full speed globally (hi-res smooth scroll in
+        -- Chrome/GUI). The Logitech wheel's hi-res events make TUIs (k9s) jump
+        -- multiple rows per notch, so terminals get a per-window slowdown via the
+        -- "slow-terminal-scroll" window rule below instead of a global factor.
 
         touchpad = {
           natural_scroll = true,
@@ -365,6 +369,15 @@ let
       name           = "suppress-maximize-events",
       match          = { class = ".*" },
       suppress_event = "maximize",
+    })
+
+    -- Slow the mouse wheel to ~one row per notch inside terminals only, so k9s
+    -- and other TUIs stop over-scrolling from the Logitech hi-res wheel. GUI
+    -- apps keep the full global scroll_factor. Tune the value (lower = slower).
+    hl.window_rule({
+      name        = "slow-terminal-scroll",
+      match       = { class = "^(com\\.mitchellh\\.ghostty|kitty)$" },
+      scroll_mouse = 0.4,
     })
 
     --  The snappy-switcher daemon is started by a systemd user service
