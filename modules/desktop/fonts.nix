@@ -6,6 +6,15 @@
 }:
 
 {
+  # macOS-style stem darkening. FreeType ships with this off, which is why small
+  # or light text looks thinner here than on macOS; macOS darkens glyph stems
+  # during rasterization. This is not exposed through fontconfig — only via the
+  # FREETYPE_PROPERTIES env var, read by every FreeType client (Chrome, GTK,
+  # terminals). With hinting = "slight" below, even TrueType fonts (Inter,
+  # JetBrains Mono) go through the autofitter, so its darkening applies too.
+  environment.sessionVariables.FREETYPE_PROPERTIES =
+    "cff:no-stem-darkening=0 autofitter:no-stem-darkening=0 type1:no-stem-darkening=0 t1cid:no-stem-darkening=0";
+
   fonts = {
     enableDefaultPackages = true;
     packages = with pkgs; [
