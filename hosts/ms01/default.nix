@@ -36,6 +36,14 @@
 
   networking.hostName = "ms01";
 
+  # Keep this host always available (server-style): disable sleep targets.
+  systemd.targets = {
+    sleep.enable = false;
+    suspend.enable = false;
+    hibernate.enable = false;
+    hybrid-sleep.enable = false;
+  };
+
   users.users.khiemnd = {
     isNormalUser = true;
     description = "Khiem Nguyen Dinh";
