@@ -28,8 +28,11 @@
     ];
 
     settings = {
+      # Personal identity (GitHub: khimnguynnn). The ID+login noreply form is
+      # what GitHub needs to attribute commits to that account. Repos under
+      # ~/namitech/ override this with the work identity via the includeIf below.
       user.name = "Khiem Nguyen Dinh";
-      user.email = "khiemnd@users.noreply.github.com";
+      user.email = "121276941+khimnguynnn@users.noreply.github.com";
 
       init.defaultBranch = "main";
       pull.rebase = true;
