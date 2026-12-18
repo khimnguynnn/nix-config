@@ -26,6 +26,7 @@
       noto-fonts
       noto-fonts-cjk-sans
       liberation_ttf
+      font-awesome_5 # swappy's paint toolbar icons
     ];
 
     fontconfig = {

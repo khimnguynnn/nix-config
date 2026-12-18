@@ -69,6 +69,40 @@ let
     '';
   };
 
+  # Copy the screenshot path as plain text so it can be pasted into apps that
+  # don't accept clipboard images (e.g. OpenCode's TUI). If the clipboard holds
+  # a PNG, save it under $XDG_RUNTIME_DIR (tmpfs, gone on reboot/logout);
+  # otherwise fall back to the newest saved screenshot.
+  screenshotPath = pkgs.writeShellApplication {
+    name = "screenshot-path";
+    runtimeInputs = with pkgs; [
+      wl-clipboard
+      coreutils
+      libnotify
+    ];
+    text = ''
+      dir="''${XDG_RUNTIME_DIR:-/tmp}/screenshots"
+      saved="$HOME/Pictures/Screenshots"
+      mkdir -p "$dir"
+
+      file=""
+      if wl-paste --list-types 2>/dev/null | grep -qx 'image/png'; then
+        file="$dir/clipboard-$(date +%Y%m%d-%H%M%S).png"
+        wl-paste --type image/png > "$file"
+      else
+        file=$(find "$dir" "$saved" -maxdepth 1 -type f -name '*.png' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2-)
+      fi
+
+      if [ -n "$file" ] && [ -s "$file" ]; then
+        wl-copy "$file"
+        notify-send -a caelestia-cli "Screenshot path copied" "$file"
+      else
+        notify-send -a caelestia-cli "No screenshot found" "Take a screenshot first"
+        exit 1
+      fi
+    '';
+  };
+
   # Home Manager 26.11 renders `settings` as hl.<key>(...) calls, which only
   # matches Hyprland's Lua API for the dispatcher/namespace functions. Structural
   # configuration (hl.config / hl.curve / hl.animation / hl.monitor /
@@ -314,6 +348,9 @@ let
     -- --restart, so `shell screenshot -r` restarted the whole shell)
     hl.bind("PRINT",               hl.dsp.exec_cmd("${caelestiaCli} screenshot"))
     hl.bind("SUPER + PRINT",       hl.dsp.exec_cmd("${caelestiaCli} screenshot -r"))
+    --  Copy the screenshot's file path as text (pastes into OpenCode, which
+    --  cannot read the image clipboard in this session).
+    hl.bind("SUPER + SHIFT + PRINT", hl.dsp.exec_cmd("${screenshotPath}/bin/screenshot-path"))
     hl.bind("SUPER + SHIFT + R",   hl.dsp.exec_cmd("${caelestiaCli} record"))
     hl.bind("SUPER + SHIFT + S",   hl.dsp.exec_cmd("${caelestiaCli} record -r"))
     hl.bind("SUPER + SHIFT + V",   hl.dsp.exec_cmd("${caelestiaCli} clipboard"))
