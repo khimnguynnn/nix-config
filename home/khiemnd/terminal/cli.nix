@@ -19,6 +19,15 @@
     ];
   };
 
+  # nh: friendlier wrapper around nix/nixos-rebuild, plus `nh clean` to prune
+  # old generations keeping the most recent ones. Automatic store GC is already
+  # handled system-wide by nix.gc (modules/system/nix.nix), so nh's own cleanup
+  # timer is intentionally left off - this is a manual convenience tool.
+  programs.nh = {
+    enable = true;
+    flake = "/home/khiemnd/nix-config";
+  };
+
   programs.zoxide = {
     enable = true;
     enableFishIntegration = true;
@@ -48,6 +57,7 @@
     # yq (mikefarah yq-go) is installed in home/khiemnd/devops to avoid a
     # bin/yq collision with the python yq.
     btop
+    nix-tree # inspect what is taking up space in the nix store
     tree
     unzip
     zip
