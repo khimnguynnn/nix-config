@@ -30,5 +30,14 @@
       update = "cd ~/nix-config && nix flake update && sudo nixos-rebuild switch --flake .#ms01";
       history-search = "history | rg";
     };
+
+    # nixpkgs' vscode wrapper appends Electron Wayland/IME flags when
+    # NIXOS_OZONE_WL is set (needed for fcitx5). VS Code's CLI does not know
+    # them and prints a harmless "not in the list of known options" warning
+    # for each, while still forwarding them to Electron. Drop only that noise.
+    functions.code = ''
+      command code $argv 2>| string match -rv "^Warning: '(ozone-platform-hint|enable-features|enable-wayland-ime|wayland-text-input-version)' is not in the list of known options, but still passed to Electron/Chromium\.\$" >&2
+      return $pipestatus[1]
+    '';
   };
 }
