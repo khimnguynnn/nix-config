@@ -6,6 +6,8 @@
 }:
 
 {
+  imports = [ ./aws-sso.nix ];
+
   # DevOps / SRE tooling. Versions are pinned by the flake lock, not by
   # "latest" upstream installers.
   home.packages = with pkgs; [
