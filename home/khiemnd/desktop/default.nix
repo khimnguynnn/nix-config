@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./break-reminder.nix
     ./caelestia.nix
     ./hyprland.nix
     ./input.nix
