@@ -7,9 +7,9 @@
 
 let
   # Same derivation the NixOS module installs as i18n.inputMethod.package
-  # (fcitx5 with the Bamboo Vietnamese addon).
+  # (fcitx5 with the Lotus Vietnamese addon).
   fcitx5 = pkgs.qt6Packages.fcitx5-with-addons.override {
-    addons = [ pkgs.fcitx5-bamboo ];
+    addons = [ pkgs.fcitx5-lotus ];
   };
 in
 {

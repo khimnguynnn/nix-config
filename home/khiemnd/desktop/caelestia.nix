@@ -50,6 +50,11 @@
       # why clicks did nothing. Note: this shell version only auto-invokes when
       # the notification carries exactly one action.
       notifs.actionOnClick = true;
+      # Lotus' direct-commit mode injects keys through a transient wlr virtual
+      # keyboard (layout "lotus-wlr-virtual-keyboard"), toggling the active
+      # layout on every burst. Silence the layout-changed toast; the real
+      # layout switching still works.
+      utilities.toasts.kbLayoutChanged = false;
       # Upstream default idle chain is lock(180s) -> dpms off(300s) ->
       # suspendThenHibernate(600s). Keep lock + screen-off, drop the sleep step.
       general.idle.timeouts = [
