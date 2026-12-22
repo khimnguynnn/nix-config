@@ -7,6 +7,8 @@
     # in cli.nix / development/direnv.nix - not repeated here.
     interactiveShellInit = ''
       set -g fish_greeting ""
+      # TRYOUT: granted `assume` shell integration (remove when uninstalling granted).
+      alias assume "source ${pkgs.granted}/share/assume.fish"
     '';
 
     shellAliases = {

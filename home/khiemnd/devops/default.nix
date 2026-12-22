@@ -19,6 +19,11 @@
 
     # kubernetes
     kubectl
+    krew
+
+    # TRYOUT: evaluate granted alongside aws-sso-cli (see aws-sso.nix).
+    # Remove this line + the fish wiring in terminal/fish.nix when done.
+    granted
     kubectx
     kubernetes-helm
     k9s
@@ -48,4 +53,11 @@
     ssh-to-age
     yq-go
   ];
+
+  # kubectl discovers plugins by scanning PATH for `kubectl-<name>`; krew only
+  # ships the `krew` binary, so provide the `kubectl-krew` alias explicitly.
+  home.file.".local/bin/kubectl-krew".source = "${pkgs.krew}/bin/krew";
+
+  # krew installs its plugins into ~/.krew/bin.
+  home.sessionPath = [ "${config.home.homeDirectory}/.krew/bin" ];
 }
