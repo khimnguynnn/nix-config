@@ -18,8 +18,11 @@
   #   - SecLists ships at ${pkgs.seclists}/share/wordlists/seclists and the
   #     classic rockyou.txt at ${pkgs.wordlists}/share/wordlists/rockyou.txt.
   home.packages = with pkgs; [
-    # lab connectivity: `openvpn` is already provided system-wide (with the
-    # networkmanager-openvpn plugin) in ../../../modules/networking/networkmanager.nix.
+    # --- lab connectivity (required for THM) ---
+    # Also provided system-wide (with the networkmanager-openvpn plugin) in
+    # ../../../modules/networking/networkmanager.nix; kept here too so the
+    # security toolkit is self-contained. Same derivation, so Nix dedupes it.
+    openvpn
 
     # --- recon / port scanning ---
     rustscan
