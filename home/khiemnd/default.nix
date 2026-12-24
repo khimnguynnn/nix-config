@@ -12,6 +12,7 @@
     ./terminal
     ./development
     ./devops
+    ./security
     ./ai-agents
     ./theming
     ./desktop
